@@ -2,7 +2,7 @@
   "openapi": "3.0.4",
   "info": {
     "title": "KSeF API TE",
-    "description": "**API Version:** 2.10.1 (build 2.10.1-te)<br>\n**Public keys** of the Ministry of Finance (for the given environment): [Download keys](#tag/Certyfikaty-klucza-publicznego)<br>\n**Changelog:** [Changelog](https://github.com/CIRFMF/ksef-docs/blob/main/api-changelog.md)<br>\n**Extended API documentation:** [ksef-docs](https://github.com/CIRFMF/ksef-api/tree/main)\n\n**API Server Address:**\n- TEST Environment: `https://api-test.ksef.mf.gov.pl/v2`",
+    "description": "**API Version:** 2.11.0 (build 2.11.0-te)<br>\n**Ministry of Finance public keys** (for the given environment): [Download keys](#tag/Certyfikaty-klucza-publicznego)<br>\n**Change history:** [Changelog](https://github.com/CIRFMF/ksef-docs/blob/main/api-changelog.md)<br>\n**Extended API documentation:** [ksef-docs](https://github.com/CIRFMF/ksef-api/tree/main)\n\n**API server address:**\n- TEST environment: `https://api-test.ksef.mf.gov.pl/v2`",
     "version": "v2"
   },
   "servers": [
@@ -655,6 +655,28 @@
         ],
         "summary": "Retrieving data for a certification request",
         "description": "Returns the data required to prepare a PKCS#10 certification request.\n\nThis data is returned based on the certificate used in the authentication process and identifies the entity submitting the certificate request.\n\n\n> More information:\n> - [Retrieving data for a certification request](https://github.com/CIRFMF/ksef-api/blob/main/certyfikaty-KSeF.md#2-pobranie-danych-do-wniosku-certyfikacyjnego)\n> - [Preparing the request](https://github.com/CIRFMF/ksef-api/blob/main/certyfikaty-KSeF.md#3-przygotowanie-csr-certificate-signing-request)\n\n**Headers:**\n\n`X-Error-Format: problem-details` - setting this header causes errors to be returned in **Problem Details** format (`application/problem+json`).",
+        "parameters": [
+          {
+            "name": "contextIdentifierType",
+            "in": "query",
+            "description": "Context identifier type.",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CertificateContextIdentifierType"
+                }
+              ]
+            }
+          },
+          {
+            "name": "contextIdentifierValue",
+            "in": "query",
+            "description": "Context identifier value.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -682,7 +704,7 @@
             }
           },
           "400": {
-            "description": "| ExceptionCode       | ExceptionDescription                                                                      | Details |\n|---------------------|-------------------------------------------------------------------------------------------|---------|\n| 25001               | Unable to retrieve CSR data for the authentication method used.                           |         |",
+            "description": "| ExceptionCode       | ExceptionDescription                                                                          | Details |\n|---------------------|-----------------------------------------------------------------------------------------------|---------|\n| 25001               | Unable to retrieve data for CSR for the authentication method used.                           |         |\n| 25012               | Unable to retrieve data for CSR for unauthorized context.                                     |         |\n| 21405 | Input data validation error. | {treść błędu z walidatora} |",
             "content": {
               "application/json": {
                 "schema": {
@@ -759,7 +781,7 @@
           "Certificates"
         ],
         "summary": "Submitting a certification request",
-        "description": "Accepts a certification request and begins its processing.\n\nAllowed private key types:\n- RSA (OID: 1.2.840.113549.1.1.1), key length equal to 2048 bits,\n- EC (elliptic curve-based keys, OID: 1.2.840.10045.2.1), NIST P-256 curve (secp256r1)\n\nThe use of EC keys is recommended.\n\nAllowed signature algorithms:\n- RSA PKCS#1 v1.5,\n- RSA PSS,\n- ECDSA (signature format compliant with RFC 3279)\n\nAllowed hash functions used for CSR signing:\n- SHA1,\n- SHA256,\n- SHA384,\n- SHA512\n\n> More information:\n> - [Submitting a certification request](https://github.com/CIRFMF/ksef-api/blob/main/certyfikaty-KSeF.md#4-wys%C5%82anie-wniosku-certyfikacyjnego)\n\n**Headers:**\n\n`X-Error-Format: problem-details` - setting this header causes errors to be returned in **Problem Details** format (`application/problem+json`).",
+        "description": "Accepts a certificate request and begins processing it.\n\nAllowed private key types:\n- RSA (OID: 1.2.840.113549.1.1.1), key length 2048 bits,\n- EC (elliptic curve keys, OID: 1.2.840.10045.2.1), curve NIST P-256 (secp256r1)\n\nUse of EC keys is recommended.\n\nAllowed signature algorithms:\n- RSA PKCS#1 v1.5,\n- RSA PSS,\n- ECDSA (signature format compliant with RFC 3279)\n\nAllowed hash functions used to sign the CSR:\n- SHA1,\n- SHA256,\n- SHA384,\n- SHA512\n\n**Certificate restriction to a context**\n\nThe certificate can be restricted to a single context by providing the `organizationalUnitName` attribute (`OU`, OID: `2.5.4.11`) in the CSR in the format `{prefix}-{identifier}`. The restriction is optional — a CSR without the `OU` attribute means a certificate without context restriction.\n\nAllowed prefixes and identifier formats:\n- `nip` – NIP, regular expression `^[1-9]((\\d[1-9])|([1-9]\\d))\\d{7}$`, NIP checksum is verified, e.g. `nip-5265877635`,\n- `internalid` – internal identifier, regular expression `^[1-9]((\\d[1-9])|([1-9]\\d))\\d{7}-\\d{5}$`, both NIP checksum and internal identifier checksum are verified, e.g. `internalid-1251292101-11110`,\n- `peppolid` – Peppol service provider identifier, regular expression `^P[A-Z]{2}[0-9]{6}$`, e.g. `peppolid-PPL123456`.\n\nRules:\n- prefix case is insignificant (`nip-`, `NIP-`, and `Nip-` are equivalent); in the issued certificate the prefix is always stored in lowercase,\n- the identifier must exactly match the regular expression — no extra characters are allowed, including spaces,\n- the CSR may contain at most one `OU` attribute,\n- the CSR must not contain multi-valued RDNs (multiple attributes in a single RDN),\n- the restriction can be specified only for a context in which the applicant has permissions; restriction to an internal identifier is available only when authenticating with the NIP of the entity to which the identifier belongs,\n- when authenticating with a KSeF certificate restricted to a context, the `OU` must indicate the same context,\n- when authenticating with a Peppol service provider seal, `OU` is required and must indicate that provider's identifier; an `Offline` type certificate cannot be restricted to a `peppolid` context.\n\nInformation about the restriction is returned in the `contextIdentifier` field in the `POST /certificates/query` response.\n\n> More information:\n> - [Submitting a certificate request](https://github.com/CIRFMF/ksef-api/blob/main/certyfikaty-KSeF.md#4-wys%C5%82anie-wniosku-certyfikacyjnego)\n\n**Headers:**\n\n`X-Error-Format: problem-details` — setting this header causes errors to be returned in **Problem Details** format (`application/problem+json`).",
         "requestBody": {
           "description": "",
           "content": {
@@ -808,7 +830,7 @@
             }
           },
           "400": {
-            "description": "| ExceptionCode       | ExceptionDescription                                                                           | Details |\n|---------------------|------------------------------------------------------------------------------------------------|---------|\n| 21001               | Unreadable content.                                                           | {detailed error description}  |\n| 25002               | Unable to submit a certificate application for the used authentication method. |         |\n| 25003               | Data in CSR does not match data in the used authentication vector.                     |         |\n| 25004               | Invalid CSR format or invalid CSR signature.                                             |         |\n| 25006               | The limit of possible certificate applications has been reached.                              |         |\n| 25007               | The limit of allowed certificates has been reached.                                |         |\n| 25010               | Invalid key type or length.                                                          |         |\n| 25011               | Invalid CSR signing algorithm.                                                            |         |\n| 21405 | Input data validation error. | {validator error content} |",
+            "description": "| ExceptionCode       | ExceptionDescription                                                                                 | Details |\n|---------------------|------------------------------------------------------------------------------------------------------|---------|\n| 21001               | Unreadable content.                                                           | {szczegółowy opis błędu}  |\n| 25002               | Unable to submit certificate request for the authentication method used.       |         |\n| 25003               | Data in CSR does not match data in the authentication vector used.                           |         |\n| 25004               | Invalid CSR format or invalid CSR signature.                                                   | Also CSR containing multi-valued RDN. |\n| 25006               | Limit of possible certificate requests reached.                                    |         |\n| 25007               | Limit of allowable number of held certificates reached.                                      |         |\n| 25010               | Invalid key type or length.                                                                |         |\n| 25011               | Invalid CSR signature algorithm.                                                                  |         |\n| 25013               | Unable to submit certificate request for unauthorized context.                     |         |\n| 25014               | Unable to request the specified certificate type.                                             |         |\n| 25015               | Unable to submit certificate request for the given context type.                       |         |\n| 25016               | Invalid context identifier format in CSR.                                                 | Unknown prefix, identifier not matching format, invalid checksum, or more than one `OU` attribute. |\n| 21405 | Input data validation error. | {treść błędu z walidatora} |",
             "content": {
               "application/json": {
                 "schema": {
@@ -1340,7 +1362,11 @@
                       "validFrom": "2025-08-24T14:15:22+00:00",
                       "validTo": "2027-08-24T14:15:22+00:00",
                       "lastUseDate": "2025-08-25T14:15:22+00:00",
-                      "requestDate": "2025-08-24T14:15:22+00:00"
+                      "requestDate": "2025-08-24T14:15:22+00:00",
+                      "contextIdentifier": {
+                        "type": "Nip",
+                        "value": "1234445678"
+                      }
                     }
                   ],
                   "hasMore": false
@@ -2489,6 +2515,379 @@
         }
       }
     },
+    "/internal-ids": {
+      "post": {
+        "tags": [
+          "Internal identifiers"
+        ],
+        "summary": "Creating internal identifier",
+        "description": "The method allows creating an internal identifier for the NIP context.\n\n**Headers:**\n\n`X-Error-Format: problem-details` - setting this header causes errors to be returned in **Problem Details** format (`application/problem+json`).\n\n**One of the following permissions required**: `Owner`, `SubunitManage`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateInternalIdRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "headers": {
+              "X-System-Warning": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemWarning"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "| ExceptionCode       | ExceptionDescription                                                              | Details                                                                                                    |\n|---------------------|-----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|\n| 27001               | Internal identifier already exists.                                               | Internal identifier with number {internalId} already exists.                                               |\n| 27002               | NIP number from internal identifier does not match NIP number from context.       | NIP number from internal identifier {internalId} does not match NIP number {nip} from context.             |\n| 21405               | Input data validation error.                                                      | {treść błędu z walidatora}                                                                                 |",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "| | req / s | req / min | req / h | group |\n| --- | --- | --- | --- | --- |\n| **Request limits** | 10 | 30 | 120 | other |",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryAfter"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-rate-limits": {
+          "perSecond": 10,
+          "perMinute": 30,
+          "perHour": 120
+        },
+        "x-required-permissions": [
+          "Owner",
+          "SubunitManage"
+        ]
+      }
+    },
+    "/internal-ids/{internalId}": {
+      "post": {
+        "tags": [
+          "Internal identifiers"
+        ],
+        "summary": "Update internal identifier",
+        "description": "The method allows updating the name of the internal identifier unit.\n\n**Headers:**\n\n`X-Error-Format: problem-details` - setting this header causes errors to be returned in **Problem Details** format (`application/problem+json`).\n\n**One of the following permissions is required**: `Owner`, `SubunitManage`.",
+        "parameters": [
+          {
+            "name": "internalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "name"
+                ],
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateInternalIdRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "headers": {
+              "X-System-Warning": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemWarning"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "| ExceptionCode       | ExceptionDescription                            | Details                                                                |\n|---------------------|-------------------------------------------------|------------------------------------------------------------------------|\n| 27003               | Internal identifier not found.                  | Internal identifier with number {internalId} not found.                |\n| 21405               | Input data validation error.                    | {treść błędu z walidatora}                                             |",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "| | req / s | req / min | req / h | group |\n| --- | --- | --- | --- | --- |\n| **Request limits** | 10 | 30 | 120 | other |",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryAfter"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-rate-limits": {
+          "perSecond": 10,
+          "perMinute": 30,
+          "perHour": 120
+        },
+        "x-required-permissions": [
+          "Owner",
+          "SubunitManage"
+        ]
+      }
+    },
+    "/internal-ids/query": {
+      "post": {
+        "tags": [
+          "Internal identifiers"
+        ],
+        "summary": "Retrieving list of internal identifiers",
+        "description": " The method allows reading the list of internal identifiers defined for the NIP context.\n\n The response can be filtered based on the following parameters:\n - **id** – identifier value\n - **name** – internal unit name\n\n#### Pagination of results\nThe query returns **a single page of results** with size specified in the pageSize parameter.\n- If another page of results is available, a **`continuationToken`** will appear in the response.\n- To retrieve the next page, call the query again, passing the received **`continuationToken`** in the **`x-continuation-token`** header.\n\n**Headers:**\n\n`X-Error-Format: problem-details` - setting this header causes errors to be returned in **Problem Details** format (`application/problem+json`).\n\n**Sorting:**\n\n- id (Asc)\n\n\n\n**One of the following permissions is required**: `Owner`, `SubunitManage`.",
+        "parameters": [
+          {
+            "name": "x-continuation-token",
+            "in": "header",
+            "description": "Token used to retrieve the next page of results.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Page size of results.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 10,
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/QueryInternalIdsRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-System-Warning": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemWarning"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryInternalIdsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "| ExceptionCode | ExceptionDescription | Details |\n|-|-|-|\n| 21405 | Input data validation error. | {error message from validator} |",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "| | req / s | req / min | req / h | group |\n| --- | --- | --- | --- | --- |\n| **Request limits** | 10 | 30 | 120 | other |",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryAfter"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-rate-limits": {
+          "perSecond": 10,
+          "perMinute": 30,
+          "perHour": 120
+        },
+        "x-sort": [
+          {
+            "field": "id",
+            "direction": "Asc"
+          }
+        ],
+        "x-required-permissions": [
+          "Owner",
+          "SubunitManage"
+        ]
+      }
+    },
     "/collective-identifiers": {
       "post": {
         "tags": [
@@ -2862,6 +3261,7 @@
                   "invoices": [
                     {
                       "ksefNumber": "1111111111-20260612-6310EC800000-DA",
+                      "collectiveIdentifierNumber": "8631941578-IZ202607-323B52184000-CD",
                       "payment": {
                         "amount": 100,
                         "currency": "PLN"
@@ -2871,6 +3271,7 @@
                     },
                     {
                       "ksefNumber": "1111111111-20260612-62EAFD400000-B3",
+                      "collectiveIdentifierNumber": "8631941578-IZ202607-323B52184000-CD",
                       "payment": {
                         "amount": 45,
                         "currency": "PLN"
@@ -4926,7 +5327,7 @@
                 },
                 "contextIdentifier": {
                   "type": "NipVatUe",
-                  "value": "7762811692-DE123456789012"
+                  "value": "7762811692-DE123456789"
                 },
                 "description": "Permission description",
                 "euEntityName": "Firma G.m.b.H.",
@@ -6971,6 +7372,7 @@
                 "example": {
                   "ordinalNumber": 2,
                   "referenceNumber": "20250626-EE-2F20AD2000-242386DF86-52",
+                  "invoiceHash": "mkht+3m5trnfxlTYhq3QFn74LkEO69MFNlsMAkCDSPA=",
                   "invoicingDate": "2025-07-11T12:23:56.0154302+00:00",
                   "status": {
                     "code": 440,
@@ -7615,7 +8017,7 @@
           "KSeF tokens"
         ],
         "summary": "Generating a new token",
-        "description": "**Deprecated:** the operation is deprecated and will be retired on 30.09.2027. It is replaced by a new revision: [`POST /tokens/rev2`](/docs/v2/index.html#tag/Tokeny-KSeF/paths/~1tokens~1rev2/post).\n\nReturns a token that can be used to authenticate with KSeF.\n\nToken can only be generated in the context of a NIP or internal identifier. It is returned only once. It becomes active when its status changes to `Active`.\n            \nToken generated from 07.11.2026 is valid for 90 days from generation, unless it is revoked earlier.\n\n**Headers:**\n\n`X-Error-Format: problem-details` - setting this header causes errors to be returned in **Problem Details** format (`application/problem+json`).",
+        "description": "**Deprecated:** This operation is deprecated and will be withdrawn on 30.09.2027. It is replaced by a new revision: [`POST /tokens/rev2`](/docs/v2/index.html#tag/Tokeny-KSeF/paths/~1tokens~1rev2/post).\n\nReturns a token that can be used for authentication in KSeF.\n\nThe token can only be generated in the context of a NIP or an internal identifier. It is returned only once. It becomes active when its status changes to `Active`.\n            \nA token generated from 08.11.2026 is valid for 90 days from the moment of generation, unless it is revoked earlier.\n\n**Headers:**\n\n`X-Error-Format: problem-details` - setting this header causes errors to be returned in **Problem Details** format (`application/problem+json`).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -8378,6 +8780,111 @@
         ]
       }
     },
+    "/tokens/limits": {
+      "get": {
+        "tags": [
+          "KSeF tokens"
+        ],
+        "summary": "Get token limit data",
+        "description": "Returns information about the token limit in the current context and the number of tokens that can still be generated.\n            \nThe limit includes tokens with statuses `Active`, `NotYetActive`, `Pending` and `AwaitingApproval`.\n\n**Headers:**\n\n`X-Error-Format: problem-details` - setting this header causes errors to be returned in **Problem Details** format (`application/problem+json`).\n\n**Required one of the permissions**: `CredentialsManage`, `CredentialsRead`.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-System-Warning": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemWarning"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenLimitsResponse"
+                },
+                "example": {
+                  "remaining": 88,
+                  "limit": 100
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "| ExceptionCode | ExceptionDescription | Details |\n|-|-|-|\n| 21405 | Input data validation error. | {error message from validator} |",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "| | req / s | req / min | req / h | group |\n| --- | --- | --- | --- | --- |\n| **Request limits** | 10 | 30 | 120 | other |",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryAfter"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-rate-limits": {
+          "perSecond": 10,
+          "perMinute": 30,
+          "perHour": 120
+        },
+        "x-required-permissions": [
+          "CredentialsManage",
+          "CredentialsRead"
+        ]
+      }
+    },
     "/tokens/{referenceNumber}": {
       "get": {
         "tags": [
@@ -9056,7 +9563,7 @@
                 "example": {
                   "peppolProviders": [
                     {
-                      "id": "P123456789",
+                      "id": "PPL123456",
                       "name": "Dostawca usług Peppol",
                       "dateCreated": "2025-07-11T12:23:56.0154302+00:00"
                     }
@@ -9448,7 +9955,12 @@
                   "Kod 100 | Uwierzytelnianie w toku": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 100,
                         "description": "Authentication in progress"
@@ -9458,7 +9970,12 @@
                   "Kod 200 | Uwierzytelnianie zakończone sukcesem": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 200,
                         "description": "Authentication completed successfully"
@@ -9468,7 +9985,12 @@
                   "Kod 460 | Uwierzytelnianie zakończone niepowodzeniem | Nieważny certyfikat": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 460,
                         "description": "Authentication failed",
@@ -9481,7 +10003,12 @@
                   "Kod 460 | Uwierzytelnianie zakończone niepowodzeniem | Błąd weryfikacji łańcucha certyfikatów": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 460,
                         "description": "Authentication failed",
@@ -9494,7 +10021,12 @@
                   "Kod 460 | Uwierzytelnianie zakończone niepowodzeniem | Niezaufany łańcuch certyfikatów": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 460,
                         "description": "Authentication failed",
@@ -9507,7 +10039,12 @@
                   "Kod 460 | Uwierzytelnianie zakończone niepowodzeniem | Certyfikat odwołany": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 460,
                         "description": "Authentication failed",
@@ -9520,7 +10057,12 @@
                   "Kod 460 | Uwierzytelnianie zakończone niepowodzeniem | Niepoprawny certyfikat": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 460,
                         "description": "Authentication failed",
@@ -9533,7 +10075,12 @@
                   "Kod 500 | Nieznany błąd": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 500,
                         "description": "Unknown error ({statusCode})"
@@ -9853,6 +10400,15 @@
                   "Kod 500 | Nieznany błąd": {
                     "value": {
                       "startDate": "2025-10-11T12:23:56.0154302+00:00",
+                      "authenticationMethodInfo": {
+                        "category": {
+                          "code": "XadesSignature",
+                          "rawCode": "XadesSignature",
+                          "displayName": "Podpis XAdES"
+                        },
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 500,
                         "description": "Unknown error ({statusCode})"
@@ -12068,7 +12624,7 @@
                 ]
               },
               "example": {
-                "vatUeIdentifier": "DE123456789012",
+                "vatUeIdentifier": "DE123456789",
                 "permissionTypes": [
                   "VatUeManage",
                   "Introspection"
@@ -12100,7 +12656,7 @@
                         "type": "Pesel",
                         "value": "15062788702"
                       },
-                      "vatUeIdentifier": "DE123456789012",
+                      "vatUeIdentifier": "DE123456789",
                       "euEntityName": "Podmiot unijny",
                       "authorizedFingerprintIdentifier": "CEB3643BAC2C111ADDE971BDA5A80163441867D65389FC0BC0DFF8B4C1CD4E59",
                       "permissionScope": "VatUeManage",
@@ -13326,6 +13882,36 @@
         "type": "string",
         "description": "| Value | Description |\n| --- | --- |\n| Nip | 10-digit NIP number |\n| VatUe | EU VAT identifier of an EU entity |\n| Other | Other identifier |\n| None | No buyer identifier |\n"
       },
+      "CertificateContextIdentifier": {
+        "required": [
+          "type",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CertificateContextIdentifierType"
+              }
+            ],
+            "description": "Identifier type."
+          },
+          "value": {
+            "type": "string",
+            "description": "Identifier value."
+          }
+        },
+        "description": "Certificate context identifier.\n| Type | Value |\n| --- | --- |\n| Nip | 10-digit NIP number |\n| InternalId | Two-part identifier consisting of a NIP number and 5 digits: `{nip}-{5_digits}` |\n| PeppolId | Peppol service provider identifier |"
+      },
+      "CertificateContextIdentifierType": {
+        "enum": [
+          "Nip",
+          "InternalId",
+          "PeppolId"
+        ],
+        "type": "string"
+      },
       "CertificateEffectiveSubjectLimits": {
         "type": "object",
         "properties": {
@@ -13378,6 +13964,11 @@
           "organizationIdentifier": {
             "type": "string",
             "description": "Organization identifier.",
+            "nullable": true
+          },
+          "organizationalUnitName": {
+            "type": "string",
+            "description": "Context identifier.",
             "nullable": true
           }
         }
@@ -13549,6 +14140,19 @@
             "type": "string",
             "description": "Date of certification application submission.",
             "format": "date-time"
+          },
+          "contextIdentifier": {
+            "required": [
+              "type",
+              "value"
+            ],
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CertificateContextIdentifier"
+              }
+            ],
+            "description": "Context identifier.",
+            "nullable": true
           }
         }
       },
@@ -13981,6 +14585,26 @@
           "TarGz"
         ],
         "type": "string"
+      },
+      "CreateInternalIdRequest": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^[1-9]((\\d[1-9])|([1-9]\\d))\\d{7}-\\d{5}$",
+            "type": "string",
+            "description": "Internal identifier."
+          },
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string",
+            "description": "Entity name."
+          }
+        }
       },
       "CurrencyCode": {
         "enum": [
@@ -16393,11 +17017,30 @@
         }
       },
       "InternalId": {
-        "maxLength": 16,
-        "minLength": 16,
-        "pattern": "^[1-9]((\\d[1-9])|([1-9]\\d))\\d{7}-\\d{5}$",
-        "type": "string",
-        "description": "Internal identifier consisting of a NIP number and 5 digits."
+        "required": [
+          "dateCreated",
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identifier value."
+          },
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string",
+            "description": "Name."
+          },
+          "dateCreated": {
+            "type": "string",
+            "description": "Date of identifier creation in the system.",
+            "format": "date-time"
+          }
+        },
+        "description": "Internal identifier."
       },
       "InvoiceExportRequest": {
         "required": [
@@ -18914,6 +19557,20 @@
             "description": "Filters certificates that expire after the given date.",
             "format": "date-time",
             "nullable": true
+          },
+          "contextIdentifierType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CertificateContextIdentifierType"
+              }
+            ],
+            "description": "Context identifier type. Required together with `contextIdentifierValue`.",
+            "nullable": true
+          },
+          "contextIdentifierValue": {
+            "type": "string",
+            "description": "Context identifier value. Required together with `contextIdentifierType`. The search is partial, meaning certificates whose context identifier starts with the given string are returned.",
+            "nullable": true
           }
         }
       },
@@ -19014,6 +19671,41 @@
           "hasMore": {
             "type": "boolean",
             "description": "Flag indicating the availability of the next page of results."
+          }
+        }
+      },
+      "QueryInternalIdsRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Internal identifier.",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Entity name.",
+            "nullable": true
+          }
+        }
+      },
+      "QueryInternalIdsResponse": {
+        "required": [
+          "continuationToken",
+          "internalIds"
+        ],
+        "type": "object",
+        "properties": {
+          "internalIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InternalId"
+            },
+            "description": "List of internal identifiers."
+          },
+          "continuationToken": {
+            "type": "string",
+            "description": "Token used to retrieve the next page of results. If empty, there are no more pages."
           }
         }
       },
@@ -20959,6 +21651,26 @@
           }
         }
       },
+      "TokenLimitsResponse": {
+        "required": [
+          "limit",
+          "remaining"
+        ],
+        "type": "object",
+        "properties": {
+          "remaining": {
+            "type": "integer",
+            "description": "Number of tokens that can still be generated in the context.",
+            "format": "int32"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of tokens in the context.",
+            "format": "int32"
+          }
+        },
+        "description": "Information about the KSeF token limit in the current context."
+      },
       "TokenPermissionCodeRev2": {
         "enum": [
           "InvoiceRead",
@@ -21427,6 +22139,20 @@
           }
         }
       },
+      "UpdateInternalIdRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string",
+            "description": "Name."
+          }
+        }
+      },
       "UpoPageResponse": {
         "required": [
           "downloadUrl",
@@ -21494,6 +22220,9 @@
     {
       "name": "Test data",
       "description": "The API is used to create and manage test data, such as entities, natural persons, and permissions. The types of entities that can be created include: enforcement authority, VAT group, and local government units. For natural persons, it is possible to specify whether a given person is a bailiff. The functionality for granting and revoking permissions is intended to replicate the behavior of the ZAW-FA form in the test environment.\n\nMore information:\n- [Test scenarios](https://github.com/CIRFMF/ksef-api/blob/main/dane-testowe-scenariusze.md)"
+    },
+    {
+      "name": "Internal identifiers"
     },
     {
       "name": "Collective identifiers"
@@ -21600,6 +22329,12 @@
       "name": "Peppol services",
       "tags": [
         "Peppol services"
+      ]
+    },
+    {
+      "name": "Internal identifiers",
+      "tags": [
+        "Internal identifiers"
       ]
     },
     {

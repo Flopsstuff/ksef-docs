@@ -1,13 +1,50 @@
 ---
 original: api-changelog.md
 source_repo: https://github.com/CIRFMF/ksef-docs
-source_commit: c67c589
-last_translated: 2026-11-26
+source_commit: dc1b4a2
+last_translated: 2026-12-04
 ---
 
 > **Translation.** Original: [api-changelog.md](https://github.com/CIRFMF/ksef-docs/blob/main/api-changelog.md)
 
 ## Changes in API 2.0
+
+### Version 2.11.0
+
+| Environment | Deployment Date | Availability of restriction of KSeF certificate usage to a single context |
+| ---------- | -------------: | -----------------------------------: |
+| **TEST** | 02.12.2026 | 02.12.2026 |
+| **DEMO** | 08.12.2026 | 30.12.2026 |
+| **PROD** | 10.12.2026 | 01.01.2027 |
+
+Due to the applicable regulation, the ability to restrict the use of a KSeF certificate to a single context will be made available on DEMO and PROD environments from **January 1, 2027**, at a later date than the remaining functionality of version 2.11.0.
+
+- **KSeF Certificates**
+  - **Submitting a certificate issuance request (POST `/certificates/enrollments`)**   
+    Added the ability to restrict certificate usage to a single context (`Nip`, `InternalId`, or `PeppolId`). Added error codes:
+      - `25013` – Inability to submit a certification request for an unauthorized context.
+      - `25014` – Inability to request the specified certificate type.
+      - `25015` – Inability to submit a certification request for the given context type.
+      - `25016` – Invalid context identifier format in CSR.
+  - **Retrieving certificate metadata list (POST `/certificates/query`)**  
+    Added filtering by context and information about certificate usage restriction in response metadata.
+  - **Retrieving data for certificate request (GET `/certificates/enrollments/data`)**   
+    Added error code `25012` ("Inability to retrieve CSR data for unauthorized context").
+
+- **Internal Identifiers**  
+  Added operations for managing internal identifiers in the NIP context:
+    - creating an identifier (POST `/internal-ids`),
+    - updating entity name (POST `/internal-ids/{internalId}`),
+    - retrieving identifier list with filtering by identifier and entity name (POST `/internal-ids/query`).
+
+- **Authentication**  
+  Enabled direct authentication with a seal to one's own `InternalId`, without the need to previously grant the entity administrator permissions. The NIP from the seal must match the NIP to which the `InternalId` belongs.
+
+- **KSeF Tokens**  
+  Added operation to retrieve token limit data (GET `/tokens/limits`), returning the limit in the current context and the number of tokens that can still be generated.
+
+- **OpenAPI**   
+  Updated examples.
 
 ### Version 2.10.1
 
@@ -20,7 +57,10 @@ last_translated: 2026-11-26
 Due to the applicable regulation, the new `rev2` token endpoints will be made available on DEMO and PROD environments at later dates than the remaining functionality of version 2.10.1.
 
 - **Retrieving an invoice by KSeF number (GET `/invoices/ksef/{ksefNumber}`)**  
-  Added response headers `acquisitionDate` (date of KSeF number assignment) and `permanentStorageDate` (date of permanent invoice storage), enabling retrieval of this information without an additional metadata query.
+  Added response headers:  
+    - `x-ms-meta-acquisition-date` (date of KSeF number assignment),
+    - `x-ms-meta-permanent-storage-date` (date of permanent invoice storage),
+    - `x-ms-meta-hash` - SHA-256 hash of the invoice, encoded in Base64 format.
 
 - **OpenAPI**   
   Completed the definition of `collectiveIdentifierNumbers` in the POST `/collective-identifiers/invoices` request with `minItems`: 1 and `maxItems`: 10, consistent with the previous description and operation behavior.

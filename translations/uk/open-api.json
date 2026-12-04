@@ -2,7 +2,7 @@
   "openapi": "3.0.4",
   "info": {
     "title": "KSeF API TE",
-    "description": "**Версія API:** 2.10.1 (build 2.10.1-te)<br>\n**Публічні ключі Міністерства Фінансів** (для даного середовища): [Завантажити ключі](#tag/Certyfikaty-klucza-publicznego)<br>\n**Історія змін:** [Changelog](https://github.com/CIRFMF/ksef-docs/blob/main/api-changelog.md)<br>\n**Розширена документація API:** [ksef-docs](https://github.com/CIRFMF/ksef-api/tree/main)\n\n**Адреса сервера API:**\n- Тестове середовище: `https://api-test.ksef.mf.gov.pl/v2`",
+    "description": "**Версія API:** 2.11.0 (build 2.11.0-te)<br>\n**Публічні ключі Міністерства Фінансів (для даного середовища):** [Завантажити ключі](#tag/Certyfikaty-klucza-publicznego)<br>\n**Історія змін:** [Changelog](https://github.com/CIRFMF/ksef-docs/blob/main/api-changelog.md)<br>\n**Розширена документація API:** [ksef-docs](https://github.com/CIRFMF/ksef-api/tree/main)\n\n**Адреса сервера API:**\n- Середовище TEST: `https://api-test.ksef.mf.gov.pl/v2`",
     "version": "v2"
   },
   "servers": [
@@ -655,6 +655,28 @@
         ],
         "summary": "Отримання даних для сертифікаційного запиту",
         "description": "Повертає дані, необхідні для підготовки сертифікаційного запиту PKCS#10.\n\nЦі дані повертаються на основі сертифіката, використаного в процесі автентифікації, та ідентифікують суб'єкт, який подає запит на сертифікат.\n\n\n> Додаткова інформація:\n> - [Отримання даних для сертифікаційного запиту](https://github.com/CIRFMF/ksef-api/blob/main/certyfikaty-KSeF.md#2-pobranie-danych-do-wniosku-certyfikacyjnego)\n> - [Підготовка запиту](https://github.com/CIRFMF/ksef-api/blob/main/certyfikaty-KSeF.md#3-przygotowanie-csr-certificate-signing-request)\n\n**Headers:**\n\n`X-Error-Format: problem-details` - встановлення цього заголовка призводить до повернення помилок у форматі **Problem Details** (`application/problem+json`).",
+        "parameters": [
+          {
+            "name": "contextIdentifierType",
+            "in": "query",
+            "description": "Тип ідентифікатора контексту.",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CertificateContextIdentifierType"
+                }
+              ]
+            }
+          },
+          {
+            "name": "contextIdentifierValue",
+            "in": "query",
+            "description": "Значення ідентифікатора контексту.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -682,7 +704,7 @@
             }
           },
           "400": {
-            "description": "| ExceptionCode       | ExceptionDescription                                                                                          | Details |\n|---------------------|---------------------------------------------------------------------------------------------------------------|---------|\n| 25001               | Неможливо отримати дані для CSR для використаного способу автентифікації.                                     |         |",
+            "description": "| ExceptionCode       | ExceptionDescription                                                                          | Details |\n|---------------------|-----------------------------------------------------------------------------------------------|---------|\n| 25001               | Немає можливості отримати дані для CSR для використаного способу автентифікації.           |         |\n| 25012               | Немає можливості отримати дані для CSR для неавторизованого контексту.                         |         |\n| 21405 | Помилка валідації вхідних даних. | {treść błędu z walidatora} |",
             "content": {
               "application/json": {
                 "schema": {
@@ -759,7 +781,7 @@
           "Сертифікати"
         ],
         "summary": "Надсилання сертифікаційного запиту",
-        "description": "Приймає сертифікаційний запит і розпочинає його обробку.\n\nДозволені типи приватних ключів:\n- RSA (OID: 1.2.840.113549.1.1.1), довжина ключа 2048 біт,\n- EC (ключі на основі еліптичних кривих, OID: 1.2.840.10045.2.1), крива NIST P-256 (secp256r1)\n\nРекомендується використовувати ключі EC.\n\nДозволені алгоритми підпису:\n- RSA PKCS#1 v1.5,\n- RSA PSS,\n- ECDSA (формат підпису відповідно до RFC 3279)\n\nДозволені хеш-функції, використані для підпису CSR:\n- SHA1,\n- SHA256,\n- SHA384,\n- SHA512\n\n> Додаткова інформація:\n> - [Надсилання сертифікаційного запиту](https://github.com/CIRFMF/ksef-api/blob/main/certyfikaty-KSeF.md#4-wys%C5%82anie-wniosku-certyfikacyjnego)\n\n**Headers:**\n\n`X-Error-Format: problem-details` - встановлення цього заголовка призводить до повернення помилок у форматі **Problem Details** (`application/problem+json`).",
+        "description": "Приймає сертифікаційний запит і починає його обробку.\n\nДозволені типи приватних ключів:\n- RSA (OID: 1.2.840.113549.1.1.1), довжина ключа дорівнює 2048 біт,\n- EC (ключі на основі еліптичних кривих, OID: 1.2.840.10045.2.1), крива NIST P-256 (secp256r1)\n\nРекомендується використовувати ключі EC.\n\nДозволені алгоритми підпису:\n- RSA PKCS#1 v1.5,\n- RSA PSS,\n- ECDSA (формат підпису відповідно до RFC 3279)\n\nДозволені хеш-функції, використані для підпису CSR:\n- SHA1,\n- SHA256,\n- SHA384,\n- SHA512\n\n**Обмеження сертифіката контекстом**\n\nСертифікат можна обмежити одним контекстом, передавши в CSR атрибут `organizationalUnitName` (`OU`, OID: `2.5.4.11`) у форматі `{префікс}-{ідентифікатор}`. Обмеження є опціональним – CSR без атрибуту `OU` означає сертифікат без обмеження контексту.\n\nДозволені префікси та формати ідентифікатора:\n- `nip` – NIP, регулярний вираз `^[1-9]((\\d[1-9])|([1-9]\\d))\\d{7}$`, перевіряється контрольна сума NIP, напр. `nip-5265877635`,\n- `internalid` – внутрішній ідентифікатор, регулярний вираз `^[1-9]((\\d[1-9])|([1-9]\\d))\\d{7}-\\d{5}$`, перевіряється контрольна сума NIP та контрольна сума внутрішнього ідентифікатора, напр. `internalid-1251292101-11110`,\n- `peppolid` – ідентифікатор постачальника послуг Peppol, регулярний вираз `^P[A-Z]{2}[0-9]{6}$`, напр. `peppolid-PPL123456`.\n\nПравила:\n- регістр літер у префіксі не має значення (`nip-`, `NIP-` та `Nip-` є еквівалентними); у виданому сертифікаті префікс завжди записується малими літерами,\n- ідентифікатор має точно відповідати регулярному виразу – додаткові символи, включаючи пробіли, не допускаються,\n- CSR може містити не більше одного атрибуту `OU`,\n- CSR не може містити багатозначних RDN (кількох атрибутів в одному RDN),\n- обмеження можна вказати виключно для контексту, у якому заявник має повноваження; обмеження до внутрішнього ідентифікатора доступне виключно при аутентифікації NIP суб'єкта, до якого належить ідентифікатор,\n- при аутентифікації сертифікатом KSeF, обмеженому контекстом, `OU` має вказувати на той самий контекст,\n- при аутентифікації печаткою постачальника послуг Peppol `OU` є обов'язковим і має вказувати ідентифікатор цього постачальника; сертифікат типу `Offline` не можна обмежити контекстом `peppolid`.\n\nІнформація про обмеження повертається в полі `contextIdentifier` у відповіді `POST /certificates/query`.\n\n> Більше інформації:\n> - [Надсилання сертифікаційного запиту](https://github.com/CIRFMF/ksef-api/blob/main/certyfikaty-KSeF.md#4-wys%C5%82anie-wniosku-certyfikacyjnego)\n\n**Headers:**\n\n`X-Error-Format: problem-details` – встановлення цього заголовка призводить до повернення помилок у форматі **Problem Details** (`application/problem+json`).",
         "requestBody": {
           "description": "",
           "content": {
@@ -808,7 +830,7 @@
             }
           },
           "400": {
-            "description": "| ExceptionCode       | ExceptionDescription                                                                           | Details |\n|---------------------|------------------------------------------------------------------------------------------------|---------|\n| 21001               | Нечитабельний зміст.                                                           | {детальний опис помилки}  |\n| 25002               | Неможливо подати заявку на сертифікат для використаного методу автентифікації. |         |\n| 25003               | Дані в CSR не збігаються з даними у використаному векторі автентифікації.                     |         |\n| 25004               | Неправильний формат CSR або неправильний підпис CSR.                                             |         |\n| 25006               | Досягнуто ліміту можливих для подання заявок на сертифікати.                              |         |\n| 25007               | Досягнуто ліміту допустимої кількості сертифікатів.                                |         |\n| 25010               | Неправильний тип або довжина ключа.                                                          |         |\n| 25011               | Неправильний алгоритм підпису CSR.                                                            |         |\n| 21405 | Помилка валідації вхідних даних. | {текст помилки з валідатора} |",
+            "description": "| ExceptionCode       | ExceptionDescription                                                                                 | Details |\n|---------------------|------------------------------------------------------------------------------------------------------|---------|\n| 21001               | Нечитабельний вміст.                                                           | {szczegółowy opis błędu}  |\n| 25002               | Немає можливості подати сертифікаційний запит для використаного способу автентифікації.       |         |\n| 25003               | Дані в CSR не співпадають з даними в використаному векторі автентифікації.                           |         |\n| 25004               | Неправильний формат CSR або неправильний підпис CSR.                                                   | Також CSR, що містить багатозначний RDN. |\n| 25006               | Досягнуто ліміт можливих для подання сертифікаційних запитів.                                    |         |\n| 25007               | Досягнуто ліміт допустимої кількості наявних сертифікатів.                                      |         |\n| 25010               | Неправильний тип або довжина ключа.                                                                |         |\n| 25011               | Неправильний алгоритм підпису CSR.                                                                  |         |\n| 25013               | Немає можливості подати сертифікаційний запит для неавторизованого контексту.                     |         |\n| 25014               | Немає можливості запитати про вказаний тип сертифіката.                                             |         |\n| 25015               | Немає можливості подати сертифікаційний запит для заданого типу контексту.                       |         |\n| 25016               | Неправильний формат ідентифікатора контексту в CSR.                                                 | Невідомий префікс, ідентифікатор не відповідає формату, неправильна контрольна сума або більше ніж один атрибут `OU`. |\n| 21405 | Помилка валідації вхідних даних. | {treść błędu z walidatora} |",
             "content": {
               "application/json": {
                 "schema": {
@@ -1340,7 +1362,11 @@
                       "validFrom": "2025-08-24T14:15:22+00:00",
                       "validTo": "2027-08-24T14:15:22+00:00",
                       "lastUseDate": "2025-08-25T14:15:22+00:00",
-                      "requestDate": "2025-08-24T14:15:22+00:00"
+                      "requestDate": "2025-08-24T14:15:22+00:00",
+                      "contextIdentifier": {
+                        "type": "Nip",
+                        "value": "1234445678"
+                      }
                     }
                   ],
                   "hasMore": false
@@ -2489,6 +2515,379 @@
         }
       }
     },
+    "/internal-ids": {
+      "post": {
+        "tags": [
+          "Внутрішні ідентифікатори"
+        ],
+        "summary": "Створення внутрішнього ідентифікатора",
+        "description": "Метод дозволяє створити внутрішній ідентифікатор для контексту NIP.\n\n**Заголовки:**\n\n`X-Error-Format: problem-details` - встановлення цього заголовка призводить до повернення помилок у форматі **Problem Details** (`application/problem+json`).\n\n**Необхідне одне з дозволів**: `Owner`, `SubunitManage`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateInternalIdRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "headers": {
+              "X-System-Warning": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemWarning"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "| ExceptionCode       | ExceptionDescription                                                              | Details                                                                                                    |\n|---------------------|-----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|\n| 27001               | Внутрішній ідентифікатор вже існує.                                               | Внутрішній ідентифікатор з номером {internalId} вже існує.                                                 |\n| 27002               | Номер NIP з внутрішнього ідентифікатора не співпадає з номером NIP з контексту.   | Номер NIP з внутрішнього ідентифікатора {internalId} не співпадає з номером NIP {nip} з контексту.         |\n| 21405               | Помилка валідації вхідних даних.                                                  | {treść błędu z walidatora}                                                                                 |",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "| | req / s | req / min | req / h | група |\n| --- | --- | --- | --- | --- |\n| **Ліміти кількості запитів** | 10 | 30 | 120 | other |",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryAfter"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-rate-limits": {
+          "perSecond": 10,
+          "perMinute": 30,
+          "perHour": 120
+        },
+        "x-required-permissions": [
+          "Owner",
+          "SubunitManage"
+        ]
+      }
+    },
+    "/internal-ids/{internalId}": {
+      "post": {
+        "tags": [
+          "Внутрішні ідентифікатори"
+        ],
+        "summary": "Оновлення внутрішнього ідентифікатора",
+        "description": "Метод дозволяє оновити назву одиниці внутрішнього ідентифікатора\n\n**Заголовки:**\n\n`X-Error-Format: problem-details` - встановлення цього заголовка призводить до повернення помилок у форматі **Problem Details** (`application/problem+json`).\n\n**Необхідне одне з дозволів**: `Owner`, `SubunitManage`.",
+        "parameters": [
+          {
+            "name": "internalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "name"
+                ],
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateInternalIdRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "headers": {
+              "X-System-Warning": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemWarning"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "| ExceptionCode       | ExceptionDescription                            | Details                                                                |\n|---------------------|-------------------------------------------------|------------------------------------------------------------------------|\n| 27003               | Внутрішній ідентифікатор не знайдено.           | Внутрішній ідентифікатор з номером {internalId} не знайдено.           |\n| 21405               | Помилка валідації вхідних даних.                | {treść błędu z walidatora}                                             |",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "| | req / s | req / min | req / h | група |\n| --- | --- | --- | --- | --- |\n| **Ліміти кількості запитів** | 10 | 30 | 120 | other |",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryAfter"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-rate-limits": {
+          "perSecond": 10,
+          "perMinute": 30,
+          "perHour": 120
+        },
+        "x-required-permissions": [
+          "Owner",
+          "SubunitManage"
+        ]
+      }
+    },
+    "/internal-ids/query": {
+      "post": {
+        "tags": [
+          "Внутрішні ідентифікатори"
+        ],
+        "summary": "Отримання списку внутрішніх ідентифікаторів",
+        "description": " Метод дозволяє прочитати список внутрішніх ідентифікаторів, визначених для контексту NIP.\n\n Відповідь може бути відфільтрована на основі наступних параметрів:\n - **id** – значення ідентифікатора\n - **name** – назва внутрішньої одиниці\n\n#### Сторінкування результатів\nЗапит повертає **одну сторінку результатів** розміром, вказаним у параметрі pageSize.\n- Якщо доступна наступна сторінка результатів, у відповіді з'явиться **`continuationToken`**.\n- Щоб отримати наступну сторінку, потрібно знову викликати запит, передавши отриманий **`continuationToken`** у заголовку **`x-continuation-token`**.\n\n**Заголовки:**\n\n`X-Error-Format: problem-details` - встановлення цього заголовка призводить до повернення помилок у форматі **Problem Details** (`application/problem+json`).\n\n**Сортування:**\n\n- id (Asc)\n\n\n\n**Необхідне одне з дозволів**: `Owner`, `SubunitManage`.",
+        "parameters": [
+          {
+            "name": "x-continuation-token",
+            "in": "header",
+            "description": "Token для отримання наступної сторінки результатів.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Розмір сторінки результатів.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 10,
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/QueryInternalIdsRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-System-Warning": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemWarning"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryInternalIdsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "| ExceptionCode | ExceptionDescription | Details |\n|-|-|-|\n| 21405 | Помилка валідації вхідних даних. | {зміст помилки від валідатора} |",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "| | req / s | req / min | req / h | група |\n| --- | --- | --- | --- | --- |\n| **Ліміти кількості запитів** | 10 | 30 | 120 | other |",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryAfter"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-rate-limits": {
+          "perSecond": 10,
+          "perMinute": 30,
+          "perHour": 120
+        },
+        "x-sort": [
+          {
+            "field": "id",
+            "direction": "Asc"
+          }
+        ],
+        "x-required-permissions": [
+          "Owner",
+          "SubunitManage"
+        ]
+      }
+    },
     "/collective-identifiers": {
       "post": {
         "tags": [
@@ -2862,6 +3261,7 @@
                   "invoices": [
                     {
                       "ksefNumber": "1111111111-20260612-6310EC800000-DA",
+                      "collectiveIdentifierNumber": "8631941578-IZ202607-323B52184000-CD",
                       "payment": {
                         "amount": 100,
                         "currency": "PLN"
@@ -2871,6 +3271,7 @@
                     },
                     {
                       "ksefNumber": "1111111111-20260612-62EAFD400000-B3",
+                      "collectiveIdentifierNumber": "8631941578-IZ202607-323B52184000-CD",
                       "payment": {
                         "amount": 45,
                         "currency": "PLN"
@@ -4926,7 +5327,7 @@
                 },
                 "contextIdentifier": {
                   "type": "NipVatUe",
-                  "value": "7762811692-DE123456789012"
+                  "value": "7762811692-DE123456789"
                 },
                 "description": "Опис права",
                 "euEntityName": "Firma G.m.b.H.",
@@ -6971,6 +7372,7 @@
                 "example": {
                   "ordinalNumber": 2,
                   "referenceNumber": "20250626-EE-2F20AD2000-242386DF86-52",
+                  "invoiceHash": "mkht+3m5trnfxlTYhq3QFn74LkEO69MFNlsMAkCDSPA=",
                   "invoicingDate": "2025-07-11T12:23:56.0154302+00:00",
                   "status": {
                     "code": 440,
@@ -7615,7 +8017,7 @@
           "Токени KSeF"
         ],
         "summary": "Генерування нового токена",
-        "description": "**Відкликання:** операція застаріла і буде відкликана 30.09.2027. Її замінює нова ревізія: [`POST /tokens/rev2`](/docs/v2/index.html#tag/Tokeny-KSeF/paths/~1tokens~1rev2/post).\n\nПовертає токен, який може бути використаний для автентифікації в KSeF.\n\nТокен може бути згенерований лише в контексті NIP або внутрішнього ідентифікатора. Він повертається лише один раз. Він стає активним у момент, коли його статус змінюється на `Active`.\n            \nТокен, згенерований з 07.11.2026, дійсний протягом 90 днів з моменту генерації, якщо він не буде скасований раніше.\n\n**Headers:**\n\n`X-Error-Format: problem-details` - встановлення цього заголовка призводить до повернення помилок у форматі **Problem Details** (`application/problem+json`).",
+        "description": "**Відкликання:** операція застаріла і буде відкликана 30.09.2027. Її замінює нова ревізія: [`POST /tokens/rev2`](/docs/v2/index.html#tag/Tokeny-KSeF/paths/~1tokens~1rev2/post).\n\nПовертає токен, який може бути використаний для автентифікації в KSeF.\n\nТокен може генеруватися лише в контексті NIP або внутрішнього ідентифікатора. Повертається лише один раз. Стає активним у моменті, коли його статус змінюється на `Active`.\n\nТокен, згенерований з 08.11.2026, дійсний протягом 90 днів з моменту генерації, якщо не буде раніше скасований.\n\n**Headers:**\n\n`X-Error-Format: problem-details` — встановлення цього заголовка призводить до повернення помилок у форматі **Problem Details** (`application/problem+json`).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -8378,6 +8780,111 @@
         ]
       }
     },
+    "/tokens/limits": {
+      "get": {
+        "tags": [
+          "Токени KSeF"
+        ],
+        "summary": "Отримання даних про ліміт токенів",
+        "description": "Повертає інформацію про ліміт токенів у поточному контексті та кількість токенів, які ще можна згенерувати.\n\nДо ліміту входять токени зі статусами `Active`, `NotYetActive`, `Pending` та `AwaitingApproval`.\n\n**Headers:**\n\n`X-Error-Format: problem-details` — встановлення цього заголовка призводить до повернення помилок у форматі **Problem Details** (`application/problem+json`).\n\n**Необхідне одне з дозволів**: `CredentialsManage`, `CredentialsRead`.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-System-Warning": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemWarning"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenLimitsResponse"
+                },
+                "example": {
+                  "remaining": 88,
+                  "limit": 100
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "| ExceptionCode | ExceptionDescription | Details |\n|-|-|-|\n| 21405 | Помилка валідації вхідних даних. | {зміст помилки від валідатора} |",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "| | req / s | req / min | req / h | група |\n| --- | --- | --- | --- | --- |\n| **Ліміти кількості запитів** | 10 | 30 | 120 | other |",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryAfter"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsResponse"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsProblemDetails"
+                }
+              }
+            },
+            "x-summary": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-rate-limits": {
+          "perSecond": 10,
+          "perMinute": 30,
+          "perHour": 120
+        },
+        "x-required-permissions": [
+          "CredentialsManage",
+          "CredentialsRead"
+        ]
+      }
+    },
     "/tokens/{referenceNumber}": {
       "get": {
         "tags": [
@@ -9056,7 +9563,7 @@
                 "example": {
                   "peppolProviders": [
                     {
-                      "id": "P123456789",
+                      "id": "PPL123456",
                       "name": "Dostawca usług Peppol",
                       "dateCreated": "2025-07-11T12:23:56.0154302+00:00"
                     }
@@ -9448,7 +9955,12 @@
                   "Kod 100 | Uwierzytelnianie w toku": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 100,
                         "description": "Автентифікація в процесі"
@@ -9458,7 +9970,12 @@
                   "Kod 200 | Uwierzytelnianie zakończone sukcesem": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 200,
                         "description": "Автентифікацію успішно завершено"
@@ -9468,7 +9985,12 @@
                   "Kod 460 | Uwierzytelnianie zakończone niepowodzeniem | Nieważny certyfikat": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 460,
                         "description": "Автентифікація завершилася невдачею",
@@ -9481,7 +10003,12 @@
                   "Kod 460 | Uwierzytelnianie zakończone niepowodzeniem | Błąd weryfikacji łańcucha certyfikatów": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 460,
                         "description": "Автентифікація завершилася невдачею",
@@ -9494,7 +10021,12 @@
                   "Kod 460 | Uwierzytelnianie zakończone niepowodzeniem | Niezaufany łańcuch certyfikatów": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 460,
                         "description": "Автентифікація завершилася невдачею",
@@ -9507,7 +10039,12 @@
                   "Kod 460 | Uwierzytelnianie zakończone niepowodzeniem | Certyfikat odwołany": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 460,
                         "description": "Автентифікація завершилася невдачею",
@@ -9520,7 +10057,12 @@
                   "Kod 460 | Uwierzytelnianie zakończone niepowodzeniem | Niepoprawny certyfikat": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 460,
                         "description": "Автентифікація завершилася невдачею",
@@ -9533,7 +10075,12 @@
                   "Kod 500 | Nieznany błąd": {
                     "value": {
                       "startDate": "2025-05-14T13:23:39+00:00",
-                      "authenticationMethod": "Token",
+                      "authenticationMethod": "QualifiedSeal",
+                      "authenticationMethodInfo": {
+                        "category": "XadesSignature",
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 500,
                         "description": "Невідома помилка ({statusCode})"
@@ -9853,6 +10400,15 @@
                   "Kod 500 | Nieznany błąd": {
                     "value": {
                       "startDate": "2025-10-11T12:23:56.0154302+00:00",
+                      "authenticationMethodInfo": {
+                        "category": {
+                          "code": "XadesSignature",
+                          "rawCode": "XadesSignature",
+                          "displayName": "Podpis XAdES"
+                        },
+                        "code": "xades.qualified-seal",
+                        "displayName": "Pieczęć kwalifikowana"
+                      },
                       "status": {
                         "code": 500,
                         "description": "Невідома помилка ({statusCode})"
@@ -12068,7 +12624,7 @@
                 ]
               },
               "example": {
-                "vatUeIdentifier": "DE123456789012",
+                "vatUeIdentifier": "DE123456789",
                 "permissionTypes": [
                   "VatUeManage",
                   "Introspection"
@@ -12100,7 +12656,7 @@
                         "type": "Pesel",
                         "value": "15062788702"
                       },
-                      "vatUeIdentifier": "DE123456789012",
+                      "vatUeIdentifier": "DE123456789",
                       "euEntityName": "Podmiot unijny",
                       "authorizedFingerprintIdentifier": "CEB3643BAC2C111ADDE971BDA5A80163441867D65389FC0BC0DFF8B4C1CD4E59",
                       "permissionScope": "VatUeManage",
@@ -13326,6 +13882,36 @@
         "type": "string",
         "description": "| Значення | Опис |\n| --- | --- |\n| Nip | 10-значний номер NIP |\n| VatUe | Ідентифікатор VAT ЄС суб'єкта з ЄС |\n| Other | Інший ідентифікатор |\n| None | Відсутній ідентифікатор покупця |\n"
       },
+      "CertificateContextIdentifier": {
+        "required": [
+          "type",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CertificateContextIdentifierType"
+              }
+            ],
+            "description": "Тип ідентифікатора."
+          },
+          "value": {
+            "type": "string",
+            "description": "Значення ідентифікатора."
+          }
+        },
+        "description": "Ідентифікатор контексту сертифіката.\n| Тип | Значення |\n| --- | --- |\n| Nip | 10-цифровий номер NIP |\n| InternalId | Двоклаповий ідентифікатор, що складається з номера NIP та 5 цифр: `{nip}-{5_cyfr}` |\n| PeppolId | Ідентифікатор постачальника послуг Peppol |"
+      },
+      "CertificateContextIdentifierType": {
+        "enum": [
+          "Nip",
+          "InternalId",
+          "PeppolId"
+        ],
+        "type": "string"
+      },
       "CertificateEffectiveSubjectLimits": {
         "type": "object",
         "properties": {
@@ -13378,6 +13964,11 @@
           "organizationIdentifier": {
             "type": "string",
             "description": "Ідентифікатор організації.",
+            "nullable": true
+          },
+          "organizationalUnitName": {
+            "type": "string",
+            "description": "Ідентифікатор контексту.",
             "nullable": true
           }
         }
@@ -13549,6 +14140,19 @@
             "type": "string",
             "description": "Дата подання сертифікаційної заявки.",
             "format": "date-time"
+          },
+          "contextIdentifier": {
+            "required": [
+              "type",
+              "value"
+            ],
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CertificateContextIdentifier"
+              }
+            ],
+            "description": "Ідентифікатор контексту.",
+            "nullable": true
           }
         }
       },
@@ -13981,6 +14585,26 @@
           "TarGz"
         ],
         "type": "string"
+      },
+      "CreateInternalIdRequest": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^[1-9]((\\d[1-9])|([1-9]\\d))\\d{7}-\\d{5}$",
+            "type": "string",
+            "description": "Внутрішній ідентифікатор."
+          },
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string",
+            "description": "Назва суб'єкта."
+          }
+        }
       },
       "CurrencyCode": {
         "enum": [
@@ -16393,11 +17017,30 @@
         }
       },
       "InternalId": {
-        "maxLength": 16,
-        "minLength": 16,
-        "pattern": "^[1-9]((\\d[1-9])|([1-9]\\d))\\d{7}-\\d{5}$",
-        "type": "string",
-        "description": "Внутрішній ідентифікатор, що складається з номера NIP та 5 цифр."
+        "required": [
+          "dateCreated",
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Значення ідентифікатора."
+          },
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string",
+            "description": "Назва."
+          },
+          "dateCreated": {
+            "type": "string",
+            "description": "Дата створення ідентифікатора в системі.",
+            "format": "date-time"
+          }
+        },
+        "description": "Внутрішній ідентифікатор."
       },
       "InvoiceExportRequest": {
         "required": [
@@ -18914,6 +19557,20 @@
             "description": "Фільтрує сертифікати, термін дії яких закінчується після вказаної дати.",
             "format": "date-time",
             "nullable": true
+          },
+          "contextIdentifierType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CertificateContextIdentifierType"
+              }
+            ],
+            "description": "Тип ідентифікатора контексту. Обов'язковий разом з `contextIdentifierValue`.",
+            "nullable": true
+          },
+          "contextIdentifierValue": {
+            "type": "string",
+            "description": "Значення ідентифікатора контексту. Обов'язкове разом з `contextIdentifierType`. Пошук є частковим, тобто повертаються сертифікати, чиї ідентифікатори контексту починаються з заданого рядка символів.",
+            "nullable": true
           }
         }
       },
@@ -19014,6 +19671,41 @@
           "hasMore": {
             "type": "boolean",
             "description": "Прапорець, що інформує про наявність наступної сторінки результатів."
+          }
+        }
+      },
+      "QueryInternalIdsRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Внутрішній ідентифікатор.",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Назва суб'єкта.",
+            "nullable": true
+          }
+        }
+      },
+      "QueryInternalIdsResponse": {
+        "required": [
+          "continuationToken",
+          "internalIds"
+        ],
+        "type": "object",
+        "properties": {
+          "internalIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InternalId"
+            },
+            "description": "Список внутрішніх ідентифікаторів."
+          },
+          "continuationToken": {
+            "type": "string",
+            "description": "Токен для отримання наступної сторінки результатів. Якщо порожній, наступних сторінок немає."
           }
         }
       },
@@ -20959,6 +21651,26 @@
           }
         }
       },
+      "TokenLimitsResponse": {
+        "required": [
+          "limit",
+          "remaining"
+        ],
+        "type": "object",
+        "properties": {
+          "remaining": {
+            "type": "integer",
+            "description": "Кількість токенів, які ще можна згенерувати в контексті.",
+            "format": "int32"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Максимальна кількість токенів у контексті.",
+            "format": "int32"
+          }
+        },
+        "description": "Інформація про ліміт токенів KSeF у поточному контексті."
+      },
       "TokenPermissionCodeRev2": {
         "enum": [
           "InvoiceRead",
@@ -21427,6 +22139,20 @@
           }
         }
       },
+      "UpdateInternalIdRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string",
+            "description": "Назва."
+          }
+        }
+      },
       "UpoPageResponse": {
         "required": [
           "downloadUrl",
@@ -21494,6 +22220,9 @@
     {
       "name": "Тестові дані",
       "description": "API призначений для створення та управління тестовими даними, такими як суб'єкти, фізичні особи та дозволи. Суб'єкти, які можна створити: виконавчий орган, група ПДВ та одиниці місцевого самоврядування. Для фізичних осіб можна вказати, чи є дана особа судовим виконавцем. Функціональність надання та відкликання дозволів призначена для відтворення роботи форми ZAW-FA в тестовому середовищі.\n\nДодаткова інформація:\n- [Тестові сценарії](https://github.com/CIRFMF/ksef-api/blob/main/dane-testowe-scenariusze.md)"
+    },
+    {
+      "name": "Внутрішні ідентифікатори"
     },
     {
       "name": "Збірні ідентифікатори"
@@ -21600,6 +22329,12 @@
       "name": "Послуги Peppol",
       "tags": [
         "Послуги Peppol"
+      ]
+    },
+    {
+      "name": "Внутрішні ідентифікатори",
+      "tags": [
+        "Внутрішні ідентифікатори"
       ]
     },
     {
