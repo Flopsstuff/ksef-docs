@@ -1,8 +1,8 @@
 ---
 original: api-changelog.md
 source_repo: https://github.com/CIRFMF/ksef-docs
-source_commit: dc1b4a2
-last_translated: 2026-12-04
+source_commit: 5e35900
+last_translated: 2026-12-07
 ---
 
 > **Translation.** Original: [api-changelog.md](https://github.com/CIRFMF/ksef-docs/blob/main/api-changelog.md)
@@ -44,7 +44,8 @@ Due to the applicable regulation, the ability to restrict the use of a KSeF cert
   Added operation to retrieve token limit data (GET `/tokens/limits`), returning the limit in the current context and the number of tokens that can still be generated.
 
 - **OpenAPI**   
-  Updated examples.
+  - Added a pattern defining the format of the token property in the POST `/tokens/rev2` response.
+  - Updated examples.
 
 ### Version 2.10.1
 

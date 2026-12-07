@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "dc1b4a21c698fef964d3ce6484012552874cb0e6",
+  "sourceCommit": "5e35900ad2a5aff16fd82a6ed63b87a92c15f38a",
   "languages": {
     "ru": {
       "srodowiska.md": {
@@ -119,8 +119,8 @@
         "translatedAt": "2026-11-21T11:19:56.899Z"
       },
       "api-changelog.md": {
-        "sourceHash": "2b52f5c2f65a10eac1100d95ee8ad571a29844c4bf885a2560bbe45f04cba8f3",
-        "translatedAt": "2026-12-04T06:48:29.581Z"
+        "sourceHash": "6cc86cf15e98bbe452cbea29b98632a0054b05438ecabb6aa912c90ec1a03a7b",
+        "translatedAt": "2026-12-07T21:03:56.327Z"
       },
       "faktury/sesje/sesja-sprawdzenie-stanu-i-pobranie-upo.md": {
         "sourceHash": "7c888c889b120d6922785c77c1691004654d8818d5d0b94c9bc5f531bb6e8be8",
@@ -131,8 +131,8 @@
         "translatedAt": "2026-05-23T15:44:45.102Z"
       },
       "open-api.json": {
-        "sourceHash": "b473f6f66a8d3c92f8e946904e1afabd60e50c3f32ceae14a9ecd3abadedd3dc",
-        "translatedAt": "2026-12-04T06:51:22.768Z"
+        "sourceHash": "f7fbdbc1dfdfeac64c99a481059e90bbf3d581c466ddd401de66c03b0a28d80d",
+        "translatedAt": "2026-12-07T21:05:37.446Z"
       }
     },
     "en": {
@@ -253,8 +253,8 @@
         "translatedAt": "2026-11-21T11:14:45.020Z"
       },
       "api-changelog.md": {
-        "sourceHash": "2b52f5c2f65a10eac1100d95ee8ad571a29844c4bf885a2560bbe45f04cba8f3",
-        "translatedAt": "2026-12-04T06:52:00.563Z"
+        "sourceHash": "6cc86cf15e98bbe452cbea29b98632a0054b05438ecabb6aa912c90ec1a03a7b",
+        "translatedAt": "2026-12-07T21:06:07.788Z"
       },
       "bezpieczenstwo/klucze-publiczne-do-szyfrowania.md": {
         "sourceHash": "02024e6ef459c5d6d7795ff4082d54a0386312f4ffa472a24c1f794c68333676",
@@ -265,8 +265,8 @@
         "translatedAt": "2026-05-23T16:25:09.993Z"
       },
       "open-api.json": {
-        "sourceHash": "b473f6f66a8d3c92f8e946904e1afabd60e50c3f32ceae14a9ecd3abadedd3dc",
-        "translatedAt": "2026-12-04T06:55:06.216Z"
+        "sourceHash": "f7fbdbc1dfdfeac64c99a481059e90bbf3d581c466ddd401de66c03b0a28d80d",
+        "translatedAt": "2026-12-07T21:07:40.497Z"
       }
     },
     "uk": {
@@ -383,8 +383,8 @@
         "translatedAt": "2026-08-27T18:43:22.661Z"
       },
       "api-changelog.md": {
-        "sourceHash": "2b52f5c2f65a10eac1100d95ee8ad571a29844c4bf885a2560bbe45f04cba8f3",
-        "translatedAt": "2026-12-04T06:56:04.823Z"
+        "sourceHash": "6cc86cf15e98bbe452cbea29b98632a0054b05438ecabb6aa912c90ec1a03a7b",
+        "translatedAt": "2026-12-07T21:08:24.948Z"
       },
       "uprawnienia.md": {
         "sourceHash": "e54588888d56d0ffc6e629f9a6e334a9fcd4a3adf5a5dde3d348e9574bf8a4f1",
@@ -399,8 +399,8 @@
         "translatedAt": "2026-05-23T16:34:49.929Z"
       },
       "open-api.json": {
-        "sourceHash": "b473f6f66a8d3c92f8e946904e1afabd60e50c3f32ceae14a9ecd3abadedd3dc",
-        "translatedAt": "2026-12-04T06:59:45.319Z"
+        "sourceHash": "f7fbdbc1dfdfeac64c99a481059e90bbf3d581c466ddd401de66c03b0a28d80d",
+        "translatedAt": "2026-12-07T21:09:42.159Z"
       }
     }
   }

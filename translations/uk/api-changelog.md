@@ -1,8 +1,8 @@
 ---
 original: api-changelog.md
 source_repo: https://github.com/CIRFMF/ksef-docs
-source_commit: dc1b4a2
-last_translated: 2026-12-04
+source_commit: 5e35900
+last_translated: 2026-12-07
 ---
 
 > **Translation.** Original: [api-changelog.md](https://github.com/CIRFMF/ksef-docs/blob/main/api-changelog.md)
@@ -44,7 +44,8 @@ last_translated: 2026-12-04
   Додано операцію отримання даних про ліміт токенів (GET `/tokens/limits`), що повертає ліміт у поточному контексті та кількість токенів, які ще можна згенерувати.
 
 - **OpenAPI**   
-  Оновлення прикладів.
+  - Додано шаблон (pattern), що визначає формат властивості token у відповіді POST `/tokens/rev2`.
+  - Оновлення прикладів.
 
 ### Версія 2.10.1
 
