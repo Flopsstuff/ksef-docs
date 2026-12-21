@@ -8017,7 +8017,7 @@
           "KSeF tokens"
         ],
         "summary": "Generating a new token",
-        "description": "**Deprecated:** This operation is deprecated and will be withdrawn on 30.09.2027. It is replaced by a new revision: [`POST /tokens/rev2`](/docs/v2/index.html#tag/Tokeny-KSeF/paths/~1tokens~1rev2/post).\n\nReturns a token that can be used for authentication in KSeF.\n\nThe token can only be generated in the context of a NIP or an internal identifier. It is returned only once. It becomes active when its status changes to `Active`.\n            \nA token generated from 08.11.2026 is valid for 90 days from the moment of generation, unless it is revoked earlier.\n\n**Headers:**\n\n`X-Error-Format: problem-details` - setting this header causes errors to be returned in **Problem Details** format (`application/problem+json`).",
+        "description": "**Deprecated:** the operation is deprecated and will be withdrawn on 30.09.2027. It is replaced by a new revision: [`POST /tokens/rev2`](/docs/v2/index.html#tag/Tokeny-KSeF/paths/~1tokens~1rev2/post).\n\nReturns a token that can be used for authentication in KSeF.\n\nThe token can only be generated in the context of a NIP or internal identifier. It is returned only once. It becomes active when its status changes to `Active`.\n            \nTokens generated from 08.11.2026 are valid until the end of the 90th day from the day of generation, unless they are revoked earlier.\n\n**Headers:**\n\n`X-Error-Format: problem-details` - setting this header causes errors to be returned in **Problem Details** format (`application/problem+json`).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -8071,7 +8071,7 @@
                 },
                 "example": {
                   "referenceNumber": "20251010-EC-1DCE3E3000-12ECB5B36E-45",
-                  "token": "20251010-EC-1DCE3E3000-12ECB5B36E-45|internalId-5265877635-12345|919f704466624ce29cd5ac7b65ded5e7cccc112eee314f2aaa76e02cd16df7b9"
+                  "token": "20251010-EC-1DCE3E3000-12ECB5B36E-45|internalid-5265877635-12345|919f704466624ce29cd5ac7b65ded5e7cccc112eee314f2aaa76e02cd16df7b9"
                 }
               }
             }
@@ -8432,7 +8432,7 @@
           "KSeF tokens"
         ],
         "summary": "Generation of a new token with a specified validity period (rev2)",
-        "description": "Returns a token that can be used for authentication in KSeF. The token is returned only once and can be generated exclusively in the context of a NIP or internal identifier. It can be used for authentication only after obtaining the `Active` status.\n\nThe token validity period is determined by the `validFrom` and `validTo` properties:\n* `validFrom` may fall no later than 60 days after token generation initiation. If not provided, it defaults to the initiation moment.\n* `validTo` may fall no later than 365 days after `validFrom`. If not provided, the validity period is 90 days from `validFrom`.\n\nIf the validity period has not yet started, a token that has been approved or does not require approval has the status `NotYetActive`. Each token has an independent validity period. Expiration or revocation of a token used to authenticate a session does not affect the validity of a new token.\n\nThe first token can be generated only after authentication using the National Node (Węzeł Krajowy) or an XAdES signature accepted in the KSeF authentication process. Subsequent tokens can also be generated in a session authenticated with a KSeF token.\n\nA token generated after authentication using the National Node or an XAdES signature does not require approval. A token generated in a session authenticated with a KSeF token receives the status `AwaitingApproval` and must be approved via a separate endpoint, after authentication using the National Node or an XAdES signature, before use. 24 hours are allowed for approval from the moment the `AwaitingApproval` status is assigned. After this time, the token transitions to the `ApprovalExpired` status and can no longer be approved.\n\nThe maximum number of tokens per context is 100. The limit includes tokens in the `Active`, `NotYetActive`, `Pending`, and `AwaitingApproval` statuses, regardless of the author and the endpoint revision used to generate them. An attempt to generate a token beyond the limit results in an error.\n\n**Headers:**\n\n`X-Error-Format: problem-details` - setting this header causes errors to be returned in the **Problem Details** format (`application/problem+json`).",
+        "description": "Returns a token that can be used for authentication in KSeF. The token is returned only once and can only be generated in the context of a NIP or internal identifier. It can be used for authentication only after obtaining the `Active` status.\n            \nThe token's validity period is determined by the `validFrom` and `validTo` properties:\n* `validFrom` can be set at the latest at the end of the 60th day from the day of token generation initiation. If not provided, it takes the value corresponding to the moment of initiation.\n* `validTo` can be set at the latest at the end of the 365th day from the `validFrom` day. If not provided, the token is valid until the end of the 90th day from the `validFrom` day.\n            \nIf the validity period has not yet started, a token that has been approved or does not require approval has the `NotYetActive` status. Each token has an independent validity period. Expiration or revocation of a token used for session authentication does not affect the validity of a new token.\n            \nThe first token can only be generated after authentication using the National Node or an XAdES signature accepted in the KSeF authentication process. Subsequent tokens can also be generated in a session authenticated with a KSeF token.\n            \nA token generated after authentication using the National Node or XAdES signature does not require approval. A token generated in a session authenticated with a KSeF token receives the `AwaitingApproval` status and must be approved by a separate endpoint before use, after authentication using the National Node or XAdES signature. Approval is expected within 24 hours from the time the `AwaitingApproval` status is assigned. After this time, the token changes to the `ApprovalExpired` status and can no longer be approved.\n            \nThe maximum number of tokens in a context is 100. The limit includes tokens in `Active`, `NotYetActive`, `Pending`, and `AwaitingApproval` statuses, regardless of the author and the endpoint revision used to generate them. Attempting to generate a token beyond the limit results in an error.\n\n**Headers:**\n\n`X-Error-Format: problem-details` - setting this header causes errors to be returned in **Problem Details** format (`application/problem+json`).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -8476,7 +8476,7 @@
                 },
                 "example": {
                   "referenceNumber": "20251010-EC-1DCE3E3000-12ECB5B36E-45",
-                  "token": "20251010-EC-1DCE3E3000-12ECB5B36E-45|internalId-5265877635-12345|919f704466624ce29cd5ac7b65ded5e7cccc112eee314f2aaa76e02cd16df7b9"
+                  "token": "20251010-EC-1DCE3E3000-12ECB5B36E-45|internalid-5265877635-12345|919f704466624ce29cd5ac7b65ded5e7cccc112eee314f2aaa76e02cd16df7b9"
                 }
               }
             }
@@ -16711,13 +16711,13 @@
           },
           "validFrom": {
             "type": "string",
-            "description": "Start date of the token validity period. It can be at most 60 days after the token generation is initiated. If not provided, it takes the value corresponding to the moment of initiation.",
+            "description": "Start date of the token validity period. It can be set at the latest at the end of the 60th day from the day of token generation initiation. If not provided, it takes the value corresponding to the moment of initiation.",
             "format": "date-time",
             "nullable": true
           },
           "validTo": {
             "type": "string",
-            "description": "Token expiration date. It can be at most 365 days after `validFrom`. If not provided, the validity period is 90 days from `validFrom`.",
+            "description": "Token expiration date. It can be set at the latest at the end of the 365th day from the `validFrom` date. If not provided, the token is valid until the end of the 90th day from the `validFrom` date.",
             "format": "date-time",
             "nullable": true
           }

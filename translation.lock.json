@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "5e35900ad2a5aff16fd82a6ed63b87a92c15f38a",
+  "sourceCommit": "816b17471f48e4c68f25cfb4bf8d8a6c3d42a28b",
   "languages": {
     "ru": {
       "srodowiska.md": {
@@ -131,8 +131,8 @@
         "translatedAt": "2026-05-23T15:44:45.102Z"
       },
       "open-api.json": {
-        "sourceHash": "f7fbdbc1dfdfeac64c99a481059e90bbf3d581c466ddd401de66c03b0a28d80d",
-        "translatedAt": "2026-12-07T21:05:37.446Z"
+        "sourceHash": "71d26d86585eb5010f7b939794cf40d4001b47a62c473527d0c077d544d57a70",
+        "translatedAt": "2026-12-21T17:19:38.310Z"
       }
     },
     "en": {
@@ -265,8 +265,8 @@
         "translatedAt": "2026-05-23T16:25:09.993Z"
       },
       "open-api.json": {
-        "sourceHash": "f7fbdbc1dfdfeac64c99a481059e90bbf3d581c466ddd401de66c03b0a28d80d",
-        "translatedAt": "2026-12-07T21:07:40.497Z"
+        "sourceHash": "71d26d86585eb5010f7b939794cf40d4001b47a62c473527d0c077d544d57a70",
+        "translatedAt": "2026-12-21T17:20:08.577Z"
       }
     },
     "uk": {
@@ -399,8 +399,8 @@
         "translatedAt": "2026-05-23T16:34:49.929Z"
       },
       "open-api.json": {
-        "sourceHash": "f7fbdbc1dfdfeac64c99a481059e90bbf3d581c466ddd401de66c03b0a28d80d",
-        "translatedAt": "2026-12-07T21:09:42.159Z"
+        "sourceHash": "71d26d86585eb5010f7b939794cf40d4001b47a62c473527d0c077d544d57a70",
+        "translatedAt": "2026-12-21T17:20:55.503Z"
       }
     }
   }
