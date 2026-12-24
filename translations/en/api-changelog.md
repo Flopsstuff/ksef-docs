@@ -1,13 +1,24 @@
 ---
 original: api-changelog.md
 source_repo: https://github.com/CIRFMF/ksef-docs
-source_commit: 5e35900
-last_translated: 2026-12-07
+source_commit: ac7de0f
+last_translated: 2026-12-24
 ---
 
 > **Translation.** Original: [api-changelog.md](https://github.com/CIRFMF/ksef-docs/blob/main/api-changelog.md)
 
 ## Changes in API 2.0
+
+### Version 2.11.1
+
+| Environment | Deployment Date |
+| ---------- | -------------: |
+| **TEST**   |     22.12.2026 |
+| **DEMO**   |     22.12.2026 |
+| **PROD**   |     22.12.2026 |
+
+**Invoice package export (POST `/invoices/exports`)**  
+  Fixed an error occurring since December 17, 2026, where the value of the `issueDate` property in the `_metadata.json` file was set based on the date by which invoices were searched (`dateType`), instead of always corresponding to the invoice issue date (`P_1`).
 
 ### Version 2.11.0
 

@@ -1,13 +1,24 @@
 ---
 original: api-changelog.md
 source_repo: https://github.com/CIRFMF/ksef-docs
-source_commit: 5e35900
-last_translated: 2026-12-07
+source_commit: ac7de0f
+last_translated: 2026-12-24
 ---
 
 > **Translation.** Original: [api-changelog.md](https://github.com/CIRFMF/ksef-docs/blob/main/api-changelog.md)
 
 ## Изменения в API 2.0
+
+### Версия 2.11.1
+
+| Среда | Дата внедрения |
+| ---------- | -------------: |
+| **TEST**   |     22.12.2026 |
+| **DEMO**   |     22.12.2026 |
+| **PROD**   |     22.12.2026 |
+
+**Экспорт пакета счетов-фактур (POST `/invoices/exports`)**  
+  Исправлена ошибка, возникавшая с 17 декабря 2026 г., в результате которой значение свойства `issueDate` в файле `_metadata.json` устанавливалось на основе даты, по которой искались счета-фактуры (`dateType`), вместо всегда соответствовать дате выставления счета-фактуры (`P_1`).
 
 ### Версия 2.11.0
 

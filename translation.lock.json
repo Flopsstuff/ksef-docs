@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "816b17471f48e4c68f25cfb4bf8d8a6c3d42a28b",
+  "sourceCommit": "ac7de0f7e8322fb832c75b37db33003a0e7843d2",
   "languages": {
     "ru": {
       "srodowiska.md": {
@@ -119,8 +119,8 @@
         "translatedAt": "2026-11-21T11:19:56.899Z"
       },
       "api-changelog.md": {
-        "sourceHash": "6cc86cf15e98bbe452cbea29b98632a0054b05438ecabb6aa912c90ec1a03a7b",
-        "translatedAt": "2026-12-07T21:03:56.327Z"
+        "sourceHash": "54b80c17d6a4cad289ec91dfee9c895959ef0a32e9ca934bea0a472658488416",
+        "translatedAt": "2026-12-24T15:09:39.028Z"
       },
       "faktury/sesje/sesja-sprawdzenie-stanu-i-pobranie-upo.md": {
         "sourceHash": "7c888c889b120d6922785c77c1691004654d8818d5d0b94c9bc5f531bb6e8be8",
@@ -253,8 +253,8 @@
         "translatedAt": "2026-11-21T11:14:45.020Z"
       },
       "api-changelog.md": {
-        "sourceHash": "6cc86cf15e98bbe452cbea29b98632a0054b05438ecabb6aa912c90ec1a03a7b",
-        "translatedAt": "2026-12-07T21:06:07.788Z"
+        "sourceHash": "54b80c17d6a4cad289ec91dfee9c895959ef0a32e9ca934bea0a472658488416",
+        "translatedAt": "2026-12-24T15:09:46.915Z"
       },
       "bezpieczenstwo/klucze-publiczne-do-szyfrowania.md": {
         "sourceHash": "02024e6ef459c5d6d7795ff4082d54a0386312f4ffa472a24c1f794c68333676",
@@ -383,8 +383,8 @@
         "translatedAt": "2026-08-27T18:43:22.661Z"
       },
       "api-changelog.md": {
-        "sourceHash": "6cc86cf15e98bbe452cbea29b98632a0054b05438ecabb6aa912c90ec1a03a7b",
-        "translatedAt": "2026-12-07T21:08:24.948Z"
+        "sourceHash": "54b80c17d6a4cad289ec91dfee9c895959ef0a32e9ca934bea0a472658488416",
+        "translatedAt": "2026-12-24T15:10:00.344Z"
       },
       "uprawnienia.md": {
         "sourceHash": "e54588888d56d0ffc6e629f9a6e334a9fcd4a3adf5a5dde3d348e9574bf8a4f1",
